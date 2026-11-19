@@ -9,7 +9,11 @@ import { join } from "node:path";
 import { envValue } from "@/lib/env";
 import { resolveAntigravityBinary as resolveFromConfig } from "./antigravity-install-core.mjs";
 
-/** Environment variables passed to the child process. Everything else is dropped. */
+/**
+ * Positive allowlist of environment variables passed to the `agy` child process.
+ * Every variable NOT on this list is dropped — app secrets (database URLs,
+ * API keys, internal tokens) are excluded by default, not by enumeration.
+ */
 export const CHILD_ENV_ALLOWLIST = [
   "PATH",
   "HOME",

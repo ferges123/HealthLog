@@ -125,20 +125,15 @@ export function mapToAgyThoughtLevel(
 }
 
 /**
- * Resolves the effective target thought level for an Antigravity call.
- * Precedence:
- * 1. Admin cap / switch "off" -> "low" (lowest supported level, honoring offIsReal: false).
- * 2. Explicit manual call "off" or "none" -> "low".
- * 3. Deliberate background job policy (admin off or frugal level) marked via
- *    maxEffort === "off" -> "low".
- * 4. Explicit manual Coach selection (isExplicit === true) -> overrides saved provider default,
- *    subject to administrative/cost cap (maxEffort).
- * 5. Saved provider effort (this.reasoningEffort) -> provider default (overrides non-explicit/default Coach),
- *    subject to administrative/cost cap (maxEffort).
- * 6. Explicit per-call reasoning effort (when this.reasoningEffort is not set and call has a level),
- *    subject to administrative/cost cap (maxEffort).
- * 7. Unconfigured default -> if maxEffort is "low" or "medium", clamped to maxEffort;
- *    otherwise null (preserves agy CLI's default "high" without sending set_config_option).
+ * Resolves the ACP `thought_level` for one Antigravity call.
+ *
+ * Priority order (first match wins):
+ * 1. `maxEffort === "off"` or params `"off"/"none"` → `"low"` (ACP minimum).
+ * 2. Explicit per-call selection (`isExplicit`) → mapped and capped by `maxEffort`.
+ * 3. Saved provider effort → mapped and capped by `maxEffort`.
+ * 4. Non-explicit per-call effort → mapped and capped by `maxEffort`.
+ * 5. No candidate, `maxEffort` is `"low"` or `"medium"` → clamped to `maxEffort`.
+ * 6. No candidate, no cap → `null` (lets the CLI keep its own default).
  */
 export function resolveTargetThoughtLevel(
   paramsReasoningEffort: string | null | undefined,
